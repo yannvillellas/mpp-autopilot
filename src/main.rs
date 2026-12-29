@@ -92,6 +92,10 @@ fn log_startup(config: &Config) -> Result<()> {
 
     let expires_at =
         config::token_expiry(&config.mpp_token).context("MPP_TOKEN is not a valid JWT")?;
+    if let Some(error) = config::token_expiry_error(expires_at, Utc::now()) {
+        return Err(error)
+            .context("MPP_TOKEN is expired; copy a fresh token from the MPP app and restart");
+    }
     info!(expires_at = %expires_at, "MPP token expiry");
     if config::token_expires_soon(expires_at, Utc::now()) {
         warn!(expires_at = %expires_at, "MPP token expires within 3 days");

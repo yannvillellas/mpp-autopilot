@@ -173,6 +173,16 @@ pub fn token_expires_soon(expires_at: DateTime<Utc>, now: DateTime<Utc>) -> bool
     expires_at - now < Duration::days(TOKEN_WARNING_DAYS)
 }
 
+/// Rejects a token that has already expired.
+///
+/// The `exp` claim is read without verifying the signature, so this only
+/// proves the token is too old to be accepted. An expired token is a hard
+/// error: the service would otherwise spend the day marking triggers as done
+/// on rejected writes.
+pub fn token_expiry_error(expires_at: DateTime<Utc>, now: DateTime<Utc>) -> Option<TokenError> {
+    (expires_at <= now).then_some(TokenError::Expired(expires_at))
+}
+
 /// Errors raised while inspecting a JWT.
 #[derive(Debug, Error)]
 pub enum TokenError {
@@ -188,6 +198,9 @@ pub enum TokenError {
     /// The payload has no usable `exp` claim.
     #[error("token payload has no valid exp claim")]
     MissingExpiration,
+    /// The `exp` claim is in the past.
+    #[error("token exp is {0}, in the past")]
+    Expired(DateTime<Utc>),
 }
 
 fn decode_payload(payload: &str) -> Result<Vec<u8>, TokenError> {
