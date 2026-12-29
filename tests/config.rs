@@ -5,7 +5,9 @@ use std::path::PathBuf;
 use base64::Engine;
 use base64::engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD};
 use chrono::{DateTime, Duration, TimeZone, Utc};
-use mpp_autopilot::config::{Config, TokenError, token_expires_soon, token_expiry};
+use mpp_autopilot::config::{
+    Config, TokenError, token_expires_soon, token_expiry, token_expiry_error,
+};
 
 fn jwt(payload: &str) -> String {
     format!(
@@ -92,6 +94,21 @@ fn invalid_payloads_are_rejected() {
         token_expiry(&invalid_base64),
         Err(TokenError::InvalidBase64)
     ));
+}
+
+#[test]
+fn an_expired_token_is_an_error() {
+    let now = timestamp(2026, 10, 19, 12);
+
+    assert!(matches!(
+        token_expiry_error(now - Duration::minutes(1), now),
+        Some(TokenError::Expired(_))
+    ));
+    assert!(matches!(
+        token_expiry_error(now, now),
+        Some(TokenError::Expired(_))
+    ));
+    assert!(token_expiry_error(now + Duration::minutes(1), now).is_none());
 }
 
 #[test]

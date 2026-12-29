@@ -1,34 +1,44 @@
 # MPP Autopilot
 
-MPP Autopilot is a Rust service that predicts Ligue 1 exact scores for
-[Mon Petit Prono](https://mpp.football). It converts market odds from
-[The Odds API](https://the-odds-api.com) into expected goals, falls back to its
-own Elo ratings computed from
-[Football-Data](https://www.football-data.co.uk) Ligue 1 results. It picks the
-outcome with the lowest quotation, takes its most probable exact score, and
-writes it to the MPP `general` contest.
+[![ci](https://github.com/yannvillellas/mpp-autopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/yannvillellas/mpp-autopilot/actions/workflows/ci.yml)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Quick start
+Predicts Ligue 1 exact scores for [Mon Petit Prono](https://mpp.football) and
+submits them to the `general` contest. Market odds from
+[The Odds API](https://the-odds-api.com) become expected goals and a score
+matrix, where the outcome with the lowest quotation wins and its most probable
+exact score is the pick. When no usable odds exist, the same model runs on Elo
+ratings built from [Football-Data](https://www.football-data.co.uk) Ligue 1
+results.
 
-```bash
-cp .env.example .env   # set MPP_TOKEN and ODDS_API_KEY
-cargo run -- list      # fixtures and quotations
-cargo run -- once      # one daily pass (dry-run by default)
-cargo run -- score     # season score and results
-```
-
-With Docker:
+## Install
 
 ```bash
+git clone https://github.com/yannvillellas/mpp-autopilot.git
+cd mpp-autopilot
+cp .env.example .env   # fill MPP_TOKEN and ODDS_API_KEY
 docker compose up -d --build
 docker compose logs -f
-docker compose run --rm mpp-autopilot check
 ```
 
-The runtime image is distroless. Use `docker compose logs` or
-`docker compose run --rm mpp-autopilot check` instead of a shell. `once` shares
-the state file with the running service; stop the service or use a separate
-state path/volume.
+The image is distroless, so there is no shell inside the container. Read the
+logs with `docker compose logs` and run a command with
+`docker compose run --rm mpp-autopilot <command>`. Without Docker, Rust 1.85 or
+newer builds it from source. `cargo run` starts the service, `cargo run -- once`
+runs a single pass and `cargo run -- list` prints the fixtures.
+
+## Credentials
+
+`MPP_TOKEN` is the Auth0 token the MPP web app sends. Sign in at mpp.football,
+open the developer tools, reload, and copy the `authorization` header of any
+request to `api.mpp.football`, without `Bearer`.
+
+That token expires. The bot reads its `exp`, logs the date at startup, warns
+three days ahead, and refuses to start once it has passed, so a dead token stops
+the service instead of looking like a quiet run. Copy a new one and restart.
+
+`ODDS_API_KEY` comes from the [The Odds API](https://the-odds-api.com)
+dashboard, and the free tier is enough for a season.
 
 ## Configuration
 
@@ -41,22 +51,8 @@ state path/volume.
 | `STATE_PATH`   | `./state.json` | State file (Docker uses `/data/state.json`). |
 | `LOG_LEVEL`    | `INFO`         | `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`.   |
 
-`MPP_TOKEN` authenticates MPP Autopilot against the MPP app. `ODDS_API_KEY` is
-required for the service, `once` and `check`; `list` and `score` only need
-`MPP_TOKEN`. `WRITE=false` runs the whole pipeline without submitting anything.
-
-## Results and season score
-
-The daily pass reads one page of the MPP forecast history and keeps a season
-ledger next to the forecasts: pick, final score, MPP points, the quotation used
-by the model, the source and the most probable score. Results are read-only and
-never influence a forecast, a trigger or a write.
-
-`mpp-autopilot score` loads the ledger without changing the service mode,
-refreshes up to 30 days of history, and prints one line per match with the
-quotation used, the most probable score and the season total. A match without a
-result is printed with its MPP status (`postponed`, `delayed`, ...) instead of
-being silently omitted.
+`ODDS_API_KEY` is required for the service, `once` and `check`. `list` and
+`score` only need `MPP_TOKEN`, and writing is opt-in.
 
 ## Commands
 
@@ -68,8 +64,19 @@ being silently omitted.
 | `mpp-autopilot check` | Validate the configuration and exit.               |
 | `mpp-autopilot score` | Print the season score and refresh results.        |
 
+`once` shares the state file with a running service, so stop it first. `score`
+only reads the ledger and can run alongside.
+
+## Results
+
+The daily pass keeps a season ledger next to the forecasts, with the pick, the
+final score, the MPP points, the quotation, the source and the most probable
+score. `score` prints one line per match plus the season total.
+
 ## Documentation
 
+- [Operations](docs/operations.md) covers the state file and its backup, the
+  Odds API quota, updates and troubleshooting.
 - [MPP API reference](docs/mpp-api.md)
 - [Architecture and behaviour](docs/architecture.md)
 
@@ -79,8 +86,15 @@ being silently omitted.
 cargo fmt
 cargo clippy --all-targets -- -D warnings
 cargo test
+cargo doc --no-deps
 ```
+
+`AGENTS.md` holds the code conventions.
 
 ## Disclaimer
 
 Automated submissions may violate MPP's terms of service. Use at your own risk.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
