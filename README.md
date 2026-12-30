@@ -44,8 +44,8 @@ dashboard, and the free tier is enough for a season.
 
 | Variable       | Default        | Description                                  |
 | -------------- | -------------- | -------------------------------------------- |
-| `MPP_TOKEN`    | —              | Auth0 token for the MPP app API.             |
-| `ODDS_API_KEY` | —              | The Odds API key for Ligue 1 odds.           |
+| `MPP_TOKEN`    | none           | Auth0 token for the MPP app API.             |
+| `ODDS_API_KEY` | none           | The Odds API key for Ligue 1 odds.           |
 | `WRITE`        | `false`        | Set to `true` to submit predictions.         |
 | `DAILY_HOUR`   | `7`            | Hour of the daily MPP fetch (Europe/Paris).  |
 | `STATE_PATH`   | `./state.json` | State file (Docker uses `/data/state.json`). |
