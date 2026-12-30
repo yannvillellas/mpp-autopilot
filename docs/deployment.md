@@ -1,4 +1,4 @@
-# Operations
+# Deployment
 
 ## State and backup
 
@@ -15,7 +15,8 @@ docker run --rm -v mpp-autopilot-state:/data -v "$PWD":/backup \
 
 A missing state file is not an error. The bot starts fresh, rebuilds the season
 ledger from the MPP history, and backfills the Elo ratings from 2020/21 once, on
-the first pass that reaches the Elo path.
+the first pass that reaches the Elo path. An upgrade keeps the ledger, because
+new state fields default when absent.
 
 ## The Odds API quota
 
@@ -30,16 +31,6 @@ remaining quota from the `x-requests-remaining` header.
 The free tier serves most bookmakers, so Pinnacle is not guaranteed. Without it
 the model uses the median of the complete books, which is a normal path, but the
 picks are not the Pinnacle-priced ones.
-
-## Updates
-
-```bash
-git pull
-docker compose up -d --build
-```
-
-The state format is backward compatible, because new fields default when
-absent, so an upgrade over an existing `state.json` keeps the ledger.
 
 ## Troubleshooting
 

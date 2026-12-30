@@ -19,6 +19,7 @@ the project overview.
 - `README.md` is user-facing: keep it short and link to `docs/`.
 - `docs/mpp-api.md` records the observed private MPP API contract.
 - `docs/architecture.md` explains the runtime flow, model, and state.
+- `docs/deployment.md` covers backup, the odds quota and troubleshooting.
 - MPP has no public OpenAPI contract; verify API changes against the shipped
   web client or observed responses.
 
