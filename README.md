@@ -75,8 +75,8 @@ score. `score` prints one line per match plus the season total.
 
 ## Documentation
 
-- [Operations](docs/operations.md) covers the state file and its backup, the
-  Odds API quota, updates and troubleshooting.
+- [Deployment](docs/deployment.md) covers the state file and its backup, the
+  Odds API quota and troubleshooting.
 - [MPP API reference](docs/mpp-api.md)
 - [Architecture and behaviour](docs/architecture.md)
 
